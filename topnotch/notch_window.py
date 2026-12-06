@@ -540,7 +540,7 @@ class NotchWindow(QWidget):
         self._set_idle_mini_art()
         c_layout.addWidget(self.mini_art)
 
-        self.mini_status = QLabel("UD")
+        self.mini_status = QLabel("XOXO")
         self.mini_status.setStyleSheet("color: #E4E4EA; font-size: 11px; font-weight: 600;")
         c_layout.addWidget(self.mini_status, 1)
 
@@ -995,22 +995,12 @@ class NotchWindow(QWidget):
 
     @staticmethod
     def _load_idle_avatar() -> Optional[QPixmap]:
-        avatar_path = Path(__file__).resolve().parent / "assets" / "avatar.jpg"
-        if avatar_path.exists():
-            raw = QPixmap(str(avatar_path))
-            if not raw.isNull():
-                return rounded_pixmap(raw, 18, 9)
         return None
 
     def _set_idle_mini_art(self) -> None:
-        if self._idle_avatar_pixmap is not None:
-            self.mini_art.setPixmap(self._idle_avatar_pixmap)
-            self.mini_art.setText("")
-            self.mini_art.setStyleSheet("background-color: transparent; border-radius: 9px;")
-        else:
-            self.mini_art.setPixmap(QPixmap())
-            self.mini_art.setText("S")
-            self.mini_art.setStyleSheet("background-color: #1F2937; border-radius: 9px; color: #FFFFFF; font-size: 10px; font-weight: 700;")
+        self.mini_art.setPixmap(QPixmap())
+        self.mini_art.setText("A")
+        self.mini_art.setStyleSheet("background-color: #1F2937; border-radius: 9px; color: #FFFFFF; font-size: 10px; font-weight: 700;")
 
     def _apply_theme(self, name: str = "spider") -> None:
         self._theme_name = "spider"
@@ -1197,7 +1187,7 @@ class NotchWindow(QWidget):
             self.mini_badge.setVisible(True)
         else:
             self.mini_beats.set_active(False)
-            self.mini_status.setText("UD")
+            self.mini_status.setText("XOXO")
             count = len(self.file_shelf.items)
             self.mini_badge.setText(f"{count} files" if count else "")
             self.mini_badge.setStyleSheet("color: #9A9AA6; font-size: 10px; font-weight: 600;")

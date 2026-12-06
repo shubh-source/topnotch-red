@@ -25,14 +25,14 @@ def create_tray_icon() -> QIcon:
     p.setPen(QColor("#FFFFFF"))
     font = QFont("Segoe UI", 28, QFont.Weight.Bold)
     p.setFont(font)
-    p.drawText(pix.rect(), Qt.AlignmentFlag.AlignCenter, "S")
+    p.drawText(pix.rect(), Qt.AlignmentFlag.AlignCenter, "A")
     p.end()
     return QIcon(pix)
 
 
 def main() -> int:
     app = QApplication(sys.argv)
-    app.setApplicationName("UD")
+    app.setApplicationName("XOXO")
     app.setQuitOnLastWindowClosed(False)
     app.setFont(QFont("Segoe UI", 10))
 
@@ -48,12 +48,12 @@ def main() -> int:
 
     # System tray integration
     tray = QSystemTrayIcon(create_tray_icon(), app)
-    tray.setToolTip("UD — Dynamic Island for Windows")
+    tray.setToolTip("XOXO — Dynamic Island for Windows")
 
     menu = QMenu()
     toggle_action = QAction("Show / Hide Notch", menu)
     expand_action = QAction("Expand Notch", menu)
-    quit_action = QAction("Quit UD", menu)
+    quit_action = QAction("Quit XOXO", menu)
 
     def toggle_visible() -> None:
         if notch.isVisible():

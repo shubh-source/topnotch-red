@@ -1,4 +1,4 @@
-# UD (TopNotch) — Spider-Man Red Edition
+# XOXO — Spider-Man Red Edition
 
 A frosted-glassmorphism Dynamic Island notch overlay for Windows 11/10 in **Spider-Man Crimson Red** + **Winter Snow** theme, built with Python and PySide6.
 
