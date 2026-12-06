@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import sys
+import winreg
+from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QAction, QColor, QFont, QIcon, QPainter, QPainterPath, QPixmap
@@ -8,6 +10,41 @@ from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
 from topnotch.notch_window import NotchWindow
 from topnotch.snow_overlay import FullScreenSnowOverlay
+
+
+RUN_KEY_PATH = r"Software\Microsoft\Windows\CurrentVersion\Run"
+APP_REG_NAME = "XOXONotch"
+
+
+def _startup_command() -> str:
+    root = Path(__file__).resolve().parent
+    pythonw = root / ".venv" / "Scripts" / "pythonw.exe"
+    script = root / "main.py"
+    exe = pythonw if pythonw.exists() else Path(sys.executable)
+    return f'"{exe}" "{script}"'
+
+
+def is_autostart_enabled() -> bool:
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY_PATH, 0, winreg.KEY_READ) as key:
+            val, _ = winreg.QueryValueEx(key, APP_REG_NAME)
+            return bool(val)
+    except OSError:
+        return False
+
+
+def set_autostart(enabled: bool) -> None:
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY_PATH, 0, winreg.KEY_SET_VALUE) as key:
+            if enabled:
+                winreg.SetValueEx(key, APP_REG_NAME, 0, winreg.REG_SZ, _startup_command())
+            else:
+                try:
+                    winreg.DeleteValue(key, APP_REG_NAME)
+                except FileNotFoundError:
+                    pass
+    except OSError:
+        pass
 
 
 def create_tray_icon() -> QIcon:
@@ -53,6 +90,11 @@ def main() -> int:
     menu = QMenu()
     toggle_action = QAction("Show / Hide Notch", menu)
     expand_action = QAction("Expand Notch", menu)
+    autostart_action = QAction("Start with Windows", menu)
+    autostart_action.setCheckable(True)
+    if not is_autostart_enabled():
+        set_autostart(True)
+    autostart_action.setChecked(is_autostart_enabled())
     quit_action = QAction("Quit XOXO", menu)
 
     def toggle_visible() -> None:
@@ -64,10 +106,12 @@ def main() -> int:
 
     toggle_action.triggered.connect(toggle_visible)
     expand_action.triggered.connect(lambda: (notch.show(), notch.expand(), notch.raise_()))
+    autostart_action.toggled.connect(set_autostart)
     quit_action.triggered.connect(lambda: (snow_overlay.close(), notch.close(), app.quit()))
 
     menu.addAction(toggle_action)
     menu.addAction(expand_action)
+    menu.addAction(autostart_action)
     menu.addSeparator()
     menu.addAction(quit_action)
 
