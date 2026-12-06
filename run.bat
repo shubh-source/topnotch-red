@@ -28,10 +28,23 @@ if not defined PY_EXE (
 )
 
 if not defined PY_EXE (
-    echo Python is not installed. Installing Python 3.12 via winget...
     where winget >nul 2>nul
     if %errorlevel%==0 (
+        echo Installing Python 3.12 via winget...
         winget install -e --id Python.Python.3.12 --accept-package-agreements --accept-source-agreements
+        for /d %%D in ("%LOCALAPPDATA%\Programs\Python\Python3*") do (
+            if exist "%%D\python.exe" set "PY_EXE=%%D\python.exe"
+        )
+    )
+)
+
+if not defined PY_EXE (
+    echo Downloading Python 3.12 directly from python.org...
+    powershell -NoProfile -Command "Invoke-WebRequest -Uri 'https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe' -OutFile \"$env:TEMP\python-installer.exe\""
+    if exist "%TEMP%\python-installer.exe" (
+        echo Installing Python 3.12 ^(please wait^)...
+        "%TEMP%\python-installer.exe" /quiet InstallAllUsers=0 PrependPath=1 Include_pip=1
+        del "%TEMP%\python-installer.exe" >nul 2>nul
         for /d %%D in ("%LOCALAPPDATA%\Programs\Python\Python3*") do (
             if exist "%%D\python.exe" set "PY_EXE=%%D\python.exe"
         )
@@ -48,7 +61,7 @@ if not defined PY_EXE (
     exit /b 1
 )
 
-echo Creating virtual environment using "!PY_EXE!" !PY_ARGS!...
+echo Creating virtual environment...
 "!PY_EXE!" !PY_ARGS! -m venv "%~dp0.venv"
 if not exist "%~dp0.venv\Scripts\python.exe" (
     echo Failed to create virtual environment.
